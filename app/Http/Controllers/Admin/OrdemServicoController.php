@@ -343,9 +343,9 @@ class OrdemServicoController extends Controller
                 break;
         }
 
-
-        // dd($dna_verify);
-
+        $animal = $this->preferirAlelosPreenchidos($animal);
+        $pai = $this->preferirAlelosPreenchidos($pai);
+        $mae = $this->preferirAlelosPreenchidos($mae);
 
         return view('admin.ordem-servico.alelo-compare', get_defined_vars());
     }
@@ -427,6 +427,10 @@ class OrdemServicoController extends Controller
             default:
                 break;
         }
+
+        $animal = $this->preferirAlelosPreenchidos($animal);
+        $pai = $this->preferirAlelosPreenchidos($pai);
+        $mae = $this->preferirAlelosPreenchidos($mae);
 
         $alelosMae = [];
         $alelosPai = [];
@@ -874,5 +878,45 @@ class OrdemServicoController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Ordem de serviço atualizada com sucesso');
+    }
+
+    private function aleloPreenchido($alelo): bool
+    {
+        foreach (['alelo1', 'alelo2'] as $campo) {
+            $valor = trim((string) ($alelo->{$campo} ?? ''));
+            if ($valor === '' || strpos($valor, '*') !== false) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function preferirAlelosPreenchidos($animal)
+    {
+        if ($animal === null) {
+            return null;
+        }
+
+        if (!$animal->relationLoaded('alelos')) {
+            $animal->load('alelos');
+        }
+
+        $escolhidos = [];
+        foreach ($animal->alelos as $alelo) {
+            $chave = strtoupper(trim((string) $alelo->marcador));
+            if (!isset($escolhidos[$chave])) {
+                $escolhidos[$chave] = $alelo;
+                continue;
+            }
+
+            if (!$this->aleloPreenchido($escolhidos[$chave]) && $this->aleloPreenchido($alelo)) {
+                $escolhidos[$chave] = $alelo;
+            }
+        }
+
+        $animal->setRelation('alelos', collect(array_values($escolhidos))->values());
+
+        return $animal;
     }
 }

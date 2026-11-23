@@ -1,5 +1,5 @@
 @php
-    $marcadoresOrdenados = $marcadores->sortBy('gene');
+    $marcadoresOrdenados = collect($marcadores)->sortBy('gene');
 @endphp
 
 @foreach ($marcadoresOrdenados as $key => $item)

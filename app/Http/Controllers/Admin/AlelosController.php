@@ -230,36 +230,34 @@ class AlelosController extends Controller
     public function getAnimal(Request $request)
     {
         $animal = Animal::with('alelos')->where('animal_name', $request->name)->first();
-        $especie = $animal->especies; // Define 'EQUINA' como valor padrão se $animal->especies for null
-        if ($especie != null) {
-            $marcadores = Marcador::where('especie', $especie)->get();
-        } else {
-            $marcadores = [];
+        if (!$animal) {
+            return response()->json(['error' => 'erro']);
         }
+
+        $especie = $animal->especies;
+        $marcadores = $especie != null
+            ? Marcador::where('especie', $especie)->get()
+            : collect();
 
         $view = view('admin.animais.includes.alelos-render', get_defined_vars())->render();
-        if ($animal) {
-            return response()->json(get_defined_vars());
-        }
 
-        return response()->json(['error' => 'erro']);
+        return response()->json(get_defined_vars());
     }
     public function getAnimalCodlab(Request $request)
     {
         $animal = Animal::with('alelos')->where('codlab', $request->codlab)->first();
-        $especie = $animal->especies; // Define 'EQUINA' como valor padrão se $animal->especies for null
-        if ($especie != null) {
-            $marcadores = Marcador::where('especie', $especie)->get();
-        } else {
-            $marcadores = [];
+        if (!$animal) {
+            return response()->json(['error' => 'erro']);
         }
+
+        $especie = $animal->especies;
+        $marcadores = $especie != null
+            ? Marcador::where('especie', $especie)->get()
+            : collect();
 
         $view = view('admin.animais.includes.alelos-render', get_defined_vars())->render();
-        if ($animal) {
-            return response()->json(get_defined_vars());
-        }
 
-        return response()->json(['error' => 'erro']);
+        return response()->json(get_defined_vars());
     }
 
     public function storeAlelo(Request $request)
