@@ -284,6 +284,7 @@ Route::middleware(['auth:admin'])->group(function () {
     Route::post('filter-vet-status', [AppOrderController::class, 'filter'])->name('filter.vet.status');
 
     Route::get('owners', [OwnerController::class, 'index'])->name('owners');
+    Route::get('owners-export-access', [OwnerController::class, 'exportWithAccess'])->name('owners.export.access');
     Route::get('owner-edit/{id}', [OwnerController::class, 'edit'])->name('owner.edit');
     Route::post('owner-update/{id}', [OwnerController::class, 'update'])->name('owner.update');
     Route::get('owner-create', [OwnerController::class, 'create'])->name('owner.create');

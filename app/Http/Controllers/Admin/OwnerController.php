@@ -12,6 +12,7 @@ use App\Models\OrderRequestPayment;
 use App\Http\Controllers\Controller;
 use App\Models\UserInfo;
 use Illuminate\Support\Facades\Hash;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class OwnerController extends Controller
 {
@@ -271,5 +272,43 @@ class OwnerController extends Controller
         $viewRender = view('admin.owners.search', get_defined_vars())->render();
 
         return response()->json([get_defined_vars()]);
+    }
+
+    public function exportWithAccess()
+    {
+        $owners = Owner::with('user')
+            ->whereNotNull('user_id')
+            ->where('user_id', '>', 0)
+            ->orderBy('owner_name')
+            ->get();
+
+        $rows = $owners->map(function ($owner) {
+            return [
+                'Nome' => $owner->owner_name,
+                'E-mail de acesso' => optional($owner->user)->email ?: $owner->email,
+                'E-mail do cadastro' => $owner->email,
+                'Documento' => $owner->document,
+                'Propriedade' => $owner->propriety,
+                'Telefone' => $owner->fone,
+                'Celular' => $owner->cell,
+                'Cidade' => $owner->city,
+                'UF' => $owner->state,
+            ];
+        });
+
+        $name = 'criadores-com-acesso-' . date('d-m-Y-His') . '.xlsx';
+        $directory = public_path('arquivos');
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $path = $directory . DIRECTORY_SEPARATOR . $name;
+
+        (new FastExcel($rows))->export($path);
+
+        return response()->download($path, $name, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 }

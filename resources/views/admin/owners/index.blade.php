@@ -50,6 +50,22 @@
             color: #fff;
         }
 
+        .owners-page .btn-export {
+            background: #fff;
+            border-color: #fff;
+            color: #6A4486;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            white-space: nowrap;
+        }
+
+        .owners-page .btn-export:hover {
+            background: #f4f0f7;
+            border-color: #f4f0f7;
+            color: #6A4486;
+        }
+
         .owners-page .toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -247,6 +263,9 @@
                 <div class="toolbar">
                     <a href="{{ route('owner.create') }}" class="btn btn-criar">
                         <i class="fas fa-plus mr-1"></i> Criar Proprietário
+                    </a>
+                    <a href="{{ route('owners.export.access') }}" class="btn btn-export">
+                        <i class="fas fa-file-excel mr-1"></i> Exportar com acesso
                     </a>
                     <div class="search-wrap">
                         <input type="search" name="filter" id="buscar-owner"
